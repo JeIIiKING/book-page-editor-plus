@@ -98,7 +98,7 @@
   const EXTRA_PANEL = `
 <div class="plus-save-panel">
   <div class="plus-save-top">
-    <div class="plus-save-title">SAVE / BACKUP · PHOTO v5</div>
+    <div class="plus-save-title">SAVE / BACKUP · PHOTO v5.1</div>
     <div class="plus-save-status" id="plusAutosaveStatus">자동저장 준비 중…</div>
   </div>
   <div class="plus-save-actions">
@@ -718,7 +718,7 @@
     }catch(e){
       console.error(e);
       hideMessage();
-      alert("이미지를 준비하지 못했습니다.\n"+e.message);
+      alert("이미지를 준비하지 못했습니다.\\n"+e.message);
     }
   };
 
@@ -782,7 +782,7 @@
     }catch(e){
       console.error(e);
       hideMessage();
-      alert("전체 페이지 이미지를 준비하지 못했습니다.\n"+e.message);
+      alert("전체 페이지 이미지를 준비하지 못했습니다.\\n"+e.message);
     }
   };
 
@@ -838,7 +838,7 @@
     if(modal) return modal;
 
     const style=document.createElement("style");
-    style.textContent=`
+    style.textContent=\`
       #plusPhotoModal{
         position:fixed;
         inset:0;
@@ -893,12 +893,12 @@
         background:#fff;
         color:#555;
       }
-    `;
+    \`;
     document.head.appendChild(style);
 
     modal=document.createElement("div");
     modal.id="plusPhotoModal";
-    modal.innerHTML=`
+    modal.innerHTML=\`
       <div id="plusPhotoCard">
         <div id="plusPhotoTitle">이미지 준비 완료</div>
         <div id="plusPhotoText">
@@ -910,7 +910,7 @@
           <button type="button" id="plusPhotoCancelButton">취소</button>
         </div>
       </div>
-    `;
+    \`;
     document.body.appendChild(modal);
 
     document.getElementById("plusPhotoCancelButton")
@@ -974,7 +974,7 @@
       if(!w){
         plusDownloadBlob(files[0],files[0].name);
         alert(
-          "공유창을 열 수 없어 이미지 파일로 저장했습니다.\n"+
+          "공유창을 열 수 없어 이미지 파일로 저장했습니다.\\n"+
           "Safari에서 이미지를 연 뒤 길게 눌러 사진 앱에 저장할 수도 있습니다."
         );
       }else{
@@ -1048,7 +1048,7 @@
     }catch(e){
       console.error(e);
       hideMessage();
-      alert("이미지를 준비하지 못했습니다.\n"+e.message);
+      alert("이미지를 준비하지 못했습니다.\\n"+e.message);
     }
   };
 
@@ -1084,7 +1084,7 @@
     }catch(e){
       console.error(e);
       hideMessage();
-      alert("전체 페이지 이미지를 준비하지 못했습니다.\n"+e.message);
+      alert("전체 페이지 이미지를 준비하지 못했습니다.\\n"+e.message);
     }
   };
 
