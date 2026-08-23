@@ -98,7 +98,7 @@
   const EXTRA_PANEL = `
 <div class="plus-save-panel">
   <div class="plus-save-top">
-    <div class="plus-save-title">SAVE / BACKUP</div>
+    <div class="plus-save-title">SAVE / BACKUP · PHOTO v4</div>
     <div class="plus-save-status" id="plusAutosaveStatus">자동저장 준비 중…</div>
   </div>
   <div class="plus-save-actions">
@@ -915,6 +915,19 @@
     }
 
     source=source.replace("</head>", EXTRA_HEAD+"\n</head>");
+
+    /* 원본 저장 버튼을 아예 사진 공유 버튼으로 바꿔서 렌더링한다.
+       나중에 함수/문구를 덮어쓰는 방식보다 iPad Safari에서 확실하다. */
+    source=source
+      .replace(
+        'onclick="downloadAllPages()">\n전체 페이지 저장',
+        'onclick="plusShareAllPages()">\n전체 페이지 → 사진'
+      )
+      .replace(
+        'onclick="downloadCurrentPage()">\n현재 페이지 저장',
+        'onclick="plusShareCurrentPage()">\n현재 페이지 → 사진'
+      );
+
     source=source.replace(
       '<div class="control-area">',
       EXTRA_PANEL+'\n<div class="control-area">'
