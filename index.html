@@ -491,6 +491,151 @@
     }
   };
 
+
+  /* =========================================================
+     iPad / Safari 안정형 이미지 캡처
+     미리보기의 transform/overflow/slider 바깥에서 복제본을 렌더링한다.
+  ========================================================= */
+
+  async function plusRenderPageCanvas(page,scale){
+    await waitForFonts();
+
+    const style=getStyleData();
+    const captureScale=scale || 1;
+
+    const stage=document.createElement("div");
+    stage.setAttribute("aria-hidden","true");
+
+    Object.assign(stage.style,{
+      position:"fixed",
+      left:"0px",
+      top:"0px",
+      width:PAGE_WIDTH+"px",
+      height:PAGE_HEIGHT+"px",
+      margin:"0",
+      padding:"0",
+      overflow:"hidden",
+      pointerEvents:"none",
+      zIndex:"-2147483000",
+      background:style.bgColor
+    });
+
+    const clone=page.cloneNode(true);
+
+    clone.style.transform="none";
+    clone.style.transformOrigin="top left";
+    clone.style.width=PAGE_WIDTH+"px";
+    clone.style.height=PAGE_HEIGHT+"px";
+    clone.style.margin="0";
+    clone.style.boxShadow="none";
+    clone.style.position="relative";
+    clone.style.left="0";
+    clone.style.top="0";
+
+    stage.appendChild(clone);
+    document.body.appendChild(stage);
+
+    try{
+      applyVerticalAlignment(clone,style);
+      updateDividerGeometry(clone);
+
+      const imgs=Array.from(clone.querySelectorAll("img"));
+      await Promise.all(
+        imgs.map(img=>{
+          if(img.complete) return Promise.resolve();
+          return new Promise(resolve=>{
+            img.addEventListener("load",resolve,{once:true});
+            img.addEventListener("error",resolve,{once:true});
+            setTimeout(resolve,1500);
+          });
+        })
+      );
+
+      await new Promise(r=>setTimeout(r,120));
+
+      const canvas=await html2canvas(clone,{
+        scale:captureScale,
+        width:PAGE_WIDTH,
+        height:PAGE_HEIGHT,
+        backgroundColor:style.bgColor,
+        useCORS:true,
+        allowTaint:false,
+        logging:false,
+        scrollX:0,
+        scrollY:0,
+        windowWidth:PAGE_WIDTH,
+        windowHeight:PAGE_HEIGHT
+      });
+
+      return canvas;
+
+    }finally{
+      stage.remove();
+    }
+  }
+
+  function plusCanvasToBlob(canvas,type,quality){
+    return new Promise((resolve,reject)=>{
+      if(!canvas.toBlob){
+        try{
+          const data=canvas.toDataURL(type,quality);
+          const parts=data.split(",");
+          const binary=atob(parts[1]);
+          const bytes=new Uint8Array(binary.length);
+          for(let i=0;i<binary.length;i++){
+            bytes[i]=binary.charCodeAt(i);
+          }
+          resolve(new Blob([bytes],{type:type}));
+        }catch(e){
+          reject(e);
+        }
+        return;
+      }
+
+      canvas.toBlob(
+        blob=>blob ? resolve(blob) : reject(new Error("이미지 파일 생성 실패")),
+        type,
+        quality
+      );
+    });
+  }
+
+  async function plusSavePagePNG(page,pageNumber){
+    const canvas=await plusRenderPageCanvas(page,1);
+
+    try{
+      const blob=await plusCanvasToBlob(canvas,"image/png");
+      plusDownloadBlob(
+        blob,
+        "book-page-"+pageNumber+".png"
+      );
+    }finally{
+      canvas.width=1;
+      canvas.height=1;
+    }
+  }
+
+  /*
+    원본의 downloadCurrentPage / downloadAllPages가 호출하는 savePage를
+    iPad 안정형 버전으로 교체한다.
+  */
+  try{
+    window.savePage=plusSavePagePNG;
+    savePage=plusSavePagePNG;
+  }catch(e){
+    window.savePage=plusSavePagePNG;
+  }
+
+  /*
+    PDF도 같은 캡처 엔진을 사용하도록 교체.
+  */
+  try{
+    plusCanvasForPDF=async function(page){
+      return plusRenderPageCanvas(page,1);
+    };
+  }catch(e){}
+
+
   const fileInput=document.getElementById("plusProjectFile");
   if(fileInput){
     fileInput.addEventListener("change",async function(){
